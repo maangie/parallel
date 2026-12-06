@@ -1,6 +1,12 @@
 node_modules
 dist
 
+# Playwright の結果
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
 # Yarn 4 (Plug'n'Play は使わない)
 .yarn/*
 !.yarn/patches

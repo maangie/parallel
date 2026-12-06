@@ -29,20 +29,45 @@ yarn install --immutable
 | `yarn build` | 型チェックのあと、本番用にビルドして `dist/` に出力する |
 | `yarn preview` | `dist/` の内容を配信して確かめる(<http://localhost:4173>) |
 
-型チェックだけ行う場合は、次のコマンドを使います。
+| `yarn typecheck` | 型チェックだけ行う |
+| `yarn test` | 単体テスト(Vitest)を実行する |
+| `yarn test:watch` | 単体テストを、ファイルの変更を見張りながら実行する |
+| `yarn test:e2e` | E2E テスト(Playwright)を実行する。ビルドしてプレビューサーバーを起動してから、ブラウザで確かめる |
+
+## テスト 🧪
+
+- **単体テスト** 🎬 `src/scene.test.ts`: シーンの組み立て(光源・床・円柱・カメラ)を、WebGL なしで確かめます。
+- **E2E テスト** 🌐 `e2e/app.spec.ts`: Chromium でページを開き、スクリーンショットの色から空・床・2 本の円柱が描かれていること、ドラッグやホイールで視点が変わることを確かめます。
+
+E2E テストを初めて動かすときは、Chromium を入れておきます。
 
 ```sh
-yarn typecheck
+yarn playwright install chromium
 ```
+
+## CI 🤖
+
+GitHub Actions(`.github/workflows/ci.yml`)が、プッシュとプルリクエストのたびに次を実行します。
+
+1. 🔍 型チェック・🧪 単体テスト・📦 ビルド
+2. 🌐 E2E テスト(失敗したときは、レポートを成果物として残します)
 
 ## ディレクトリ構成
 
 ```
 .
+├── .github/workflows/
+│   └── ci.yml              # CI の設定(GitHub Actions)
+├── e2e/
+│   └── app.spec.ts         # E2E テスト(Playwright)
 ├── src/
-│   └── index.ts            # シーンの定義(エントリポイント)
+│   ├── index.ts            # 描画とマウス操作(エントリポイント)
+│   ├── scene.ts            # シーンの組み立て
+│   └── scene.test.ts       # 単体テスト(Vitest)
 ├── index.html              # HTML(Vite の入り口)
+├── playwright.config.ts    # Playwright の設定
 ├── tsconfig.json           # TypeScript の設定(strict)
+├── vite.config.ts          # Vite と Vitest の設定
 ├── .yarnrc.yml             # Yarn の設定(node_modules を使う)
 └── dist/                   # ビルド成果物(git 管理外)
 ```
@@ -53,6 +78,8 @@ yarn typecheck
 - [TypeScript](https://www.typescriptlang.org/)
 - [Vite](https://vite.dev/)
 - [Yarn](https://yarnpkg.com/)
+- [Vitest](https://vitest.dev/)
+- [Playwright](https://playwright.dev/)
 
 ## 補足
 
