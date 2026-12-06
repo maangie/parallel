@@ -1,6 +1,6 @@
 # parallel
 
-three.js で 2 本の円柱を平行に並べて表示する、小さな 3D サンプルです。TypeScript と webpack で構成しています。
+three.js で 2 本の円柱を平行に並べて表示する、小さな 3D サンプルです。TypeScript と Vite で構成しています。
 
 ## シーンの内容
 
@@ -11,25 +11,28 @@ three.js で 2 本の円柱を平行に並べて表示する、小さな 3D サ�
 
 ## 必要な環境
 
-- Node.js(npm が使えること)
+- Node.js(corepack が使えること)
+- Yarn 4(`package.json` の `packageManager` で 4.19.0 に固定。`corepack enable` で使えるようになります)
 
 ## セットアップ
 
 ```sh
-npm ci
+corepack enable
+yarn install --immutable
 ```
 
 ## 使い方
 
 | コマンド | 内容 |
 |---|---|
-| `npm start` | 開発サーバーを起動し、ブラウザで開く(<http://localhost:8080>) |
-| `npm run build` | 本番用にビルドし、`dist/` に出力する |
+| `yarn dev` | 開発サーバーを起動する(<http://localhost:5173>) |
+| `yarn build` | 型チェックのあと、本番用にビルドして `dist/` に出力する |
+| `yarn preview` | `dist/` の内容を配信して確かめる(<http://localhost:4173>) |
 
 型チェックだけ行う場合は、次のコマンドを使います。
 
 ```sh
-npx tsc --noEmit
+yarn typecheck
 ```
 
 ## ディレクトリ構成
@@ -37,10 +40,10 @@ npx tsc --noEmit
 ```
 .
 ├── src/
-│   ├── index.html          # HTML テンプレート
 │   └── index.ts            # シーンの定義(エントリポイント)
+├── index.html              # HTML(Vite の入り口)
 ├── tsconfig.json           # TypeScript の設定(strict)
-├── webpack.config.cjs      # webpack の設定
+├── .yarnrc.yml             # Yarn の設定(node_modules を使う)
 └── dist/                   # ビルド成果物(git 管理外)
 ```
 
@@ -48,9 +51,10 @@ npx tsc --noEmit
 
 - [three.js](https://threejs.org/)
 - [TypeScript](https://www.typescriptlang.org/)
-- [webpack](https://webpack.js.org/)(`ts-loader`、`html-webpack-plugin`)
+- [Vite](https://vite.dev/)
+- [Yarn](https://yarnpkg.com/)
 
 ## 補足
 
-- `dist/` は git 管理していません。必要なときは `npm run build` で生成してください。
+- `dist/` は git 管理していません。必要なときは `yarn build` で生成してください。
 - `OrbitControls` は動的 import で読み込んでいます。
