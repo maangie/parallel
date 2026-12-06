@@ -6,6 +6,12 @@ const isCI = !!process.env.CI;
 /** E2E テストで開くプレビューサーバーのポート */
 const PORT = 4173;
 
+/** GitHub Pages と同じく、サブパスの下で配信して確かめる */
+const BASE_PATH = '/parallel/';
+
+/** E2E テストで開く URL */
+const BASE_URL = `http://localhost:${PORT}${BASE_PATH}`;
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -13,7 +19,7 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: BASE_URL,
     viewport: { width: 1280, height: 720 },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
@@ -28,8 +34,8 @@ export default defineConfig({
     },
   }],
   webServer: {
-    command: `yarn build && yarn preview --port ${PORT} --strictPort`,
-    url: `http://localhost:${PORT}`,
+    command: `yarn build && yarn preview --port ${PORT} --strictPort --base ${BASE_PATH}`,
+    url: BASE_URL,
     reuseExistingServer: !isCI,
     timeout: 120_000,
   },
