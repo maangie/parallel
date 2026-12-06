@@ -2,6 +2,8 @@
 
 three.js で 2 本の円柱を平行に並べて表示する、小さな 3D サンプルです。TypeScript と Vite で構成しています。
 
+🌍 公開ページ: <https://maangie.github.io/parallel/>
+
 ## シーンの内容
 
 - 緑の床(平面)
@@ -28,7 +30,6 @@ yarn install --immutable
 | `yarn dev` | 開発サーバーを起動する(<http://localhost:5173>) |
 | `yarn build` | 型チェックのあと、本番用にビルドして `dist/` に出力する |
 | `yarn preview` | `dist/` の内容を配信して確かめる(<http://localhost:4173>) |
-
 | `yarn typecheck` | 型チェックだけ行う |
 | `yarn test` | 単体テスト(Vitest)を実行する |
 | `yarn test:watch` | 単体テストを、ファイルの変更を見張りながら実行する |
@@ -52,12 +53,19 @@ GitHub Actions(`.github/workflows/ci.yml`)が、プッシュとプルリクエ�
 1. 🔍 型チェック・🧪 単体テスト・📦 ビルド
 2. 🌐 E2E テスト(失敗したときは、レポートを成果物として残します)
 
+## 公開 🚀
+
+main で 🤖 CI が成功すると、`.github/workflows/pages.yml` がそのコミットをビルドし、`dist/` を GitHub Pages に公開します。Actions の画面から手で動かすこともできます。
+
+Pages では `/parallel/` の下で配信されるので、`vite.config.ts` の `base` を `./`(相対パス)にしています。E2E テストも同じく `/parallel/` の下で配信して確かめます。
+
 ## ディレクトリ構成
 
 ```
 .
 ├── .github/workflows/
-│   └── ci.yml              # CI の設定(GitHub Actions)
+│   ├── ci.yml              # CI の設定(GitHub Actions)
+│   └── pages.yml           # GitHub Pages への公開
 ├── e2e/
 │   └── app.spec.ts         # E2E テスト(Playwright)
 ├── src/

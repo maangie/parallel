@@ -1,0 +1,63 @@
+name: 🚀 GitHub Pages に公開
+
+on:
+  # 🤖 CI が main で成功したら、テストに通ったものを公開する
+  workflow_run:
+    workflows: ["🤖 CI"]
+    types: [completed]
+    branches: [main]
+  # 手で公開し直したいとき用
+  workflow_dispatch:
+
+# 公開は 1 つずつ。途中の公開は止めずに最後まで終わらせる
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 📦 公開するものをビルド
+    # 🤖 CI が失敗したとき、または main 以外へのプッシュから動いたときは公開しない
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 📥 CI が確かめたコミットを取ってくる
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: 🧰 準備
+        uses: ./.github/actions/setup
+
+      - name: 📦 ビルド (Vite)
+        run: yarn build
+
+      - name: ⚙️ Pages の設定を読む
+        uses: actions/configure-pages@v6
+
+      - name: 📤 dist/ を Pages 用にまとめる
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: 🚀 公開
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 🌍 GitHub Pages に公開する
+        id: deployment
+        uses: actions/deploy-pages@v5

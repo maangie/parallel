@@ -55,7 +55,9 @@ const countColors = async (page: Page): Promise<ColorCounts> => {
  */
 const openApp = async (page: Page) => {
   const controlsLoaded = page.waitForResponse((response) => /OrbitControls.*\.js$/.test(response.url()));
-  await page.goto('/');
+  // baseURL(/parallel/)からの相対パスで開く
+  await page.goto('./');
+  await expect(page).toHaveURL(/\/parallel\/$/);
   await controlsLoaded;
   await expect(page.locator('canvas')).toBeVisible();
 };
